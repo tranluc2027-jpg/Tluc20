@@ -1,0 +1,355 @@
+-- TLuc Hub (Red Theme UI - Layout clone from screenshot)
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- Xóa GUI cũ nếu chạy lại
+if playerGui:FindFirstChild("TLucHubGui") then
+	playerGui.TLucHubGui:Destroy()
+end
+
+local Theme = {
+	Bg = Color3.fromRGB(22, 10, 12),
+	Sidebar = Color3.fromRGB(30, 12, 15),
+	Card = Color3.fromRGB(42, 16, 20),
+	CardHover = Color3.fromRGB(58, 20, 26),
+	Accent = Color3.fromRGB(220, 38, 60),
+	AccentDark = Color3.fromRGB(130, 20, 35),
+	Text = Color3.fromRGB(248, 240, 242),
+	SubText = Color3.fromRGB(190, 155, 162),
+	Border = Color3.fromRGB(95, 25, 35),
+	ToggleOff = Color3.fromRGB(70, 28, 35),
+	ToggleOn = Color3.fromRGB(235, 45, 70),
+}
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "TLucHubGui"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.Parent = playerGui
+
+local Main = Instance.new("Frame")
+Main.Name = "Main"
+Main.Size = UDim2.new(0, 620, 0, 380)
+Main.Position = UDim2.new(0.5, -310, 0.5, -190)
+Main.BackgroundColor3 = Theme.Bg
+Main.BorderSizePixel = 0
+Main.Parent = ScreenGui
+
+local mainCorner = Instance.new("UICorner")
+mainCorner.CornerRadius = UDim.new(0, 10)
+mainCorner.Parent = Main
+
+local mainStroke = Instance.new("UIStroke")
+mainStroke.Color = Theme.Border
+mainStroke.Thickness = 1
+mainStroke.Parent = Main
+
+-- Topbar
+local TopBar = Instance.new("Frame")
+TopBar.Size = UDim2.new(1, 0, 0, 44)
+TopBar.BackgroundColor3 = Theme.Sidebar
+TopBar.BorderSizePixel = 0
+TopBar.Parent = Main
+
+local topCorner = Instance.new("UICorner")
+topCorner.CornerRadius = UDim.new(0, 10)
+topCorner.Parent = TopBar
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(0, 220, 1, 0)
+Title.Position = UDim2.new(0, 14, 0, 0)
+Title.BackgroundTransparency = 1
+Title.Text = "TLuc Hub [V2]"
+Title.TextColor3 = Theme.Accent
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 16
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = TopBar
+
+local SubTitle = Instance.new("TextLabel")
+SubTitle.Size = UDim2.new(0, 120, 0, 14)
+SubTitle.Position = UDim2.new(0, 14, 0, 25)
+SubTitle.BackgroundTransparency = 1
+SubTitle.Text = "Blox Fruit"
+SubTitle.TextColor3 = Theme.SubText
+SubTitle.Font = Enum.Font.Gotham
+SubTitle.TextSize = 11
+SubTitle.TextXAlignment = Enum.TextXAlignment.Left
+SubTitle.Parent = TopBar
+
+-- Nút thu nhỏ / đóng
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Size = UDim2.new(0, 30, 0, 26)
+CloseBtn.Position = UDim2.new(1, -38, 0.5, -13)
+CloseBtn.BackgroundColor3 = Theme.Card
+CloseBtn.Text = "X"
+CloseBtn.TextColor3 = Theme.Text
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.TextSize = 13
+CloseBtn.Parent = TopBar
+Instance.new("UICorner", CloseBtn).CornerRadius = UDim.new(0, 6)
+
+local MinBtn = Instance.new("TextButton")
+MinBtn.Size = UDim2.new(0, 30, 0, 26)
+MinBtn.Position = UDim2.new(1, -74, 0.5, -13)
+MinBtn.BackgroundColor3 = Theme.Card
+MinBtn.Text = "-"
+MinBtn.TextColor3 = Theme.Text
+MinBtn.Font = Enum.Font.GothamBold
+MinBtn.TextSize = 16
+MinBtn.Parent = TopBar
+Instance.new("UICorner", MinBtn).CornerRadius = UDim.new(0, 6)
+
+CloseBtn.MouseButton1Click:Connect(function()
+	ScreenGui:Destroy()
+end)
+
+local minimized = false
+local ContentHolder = Instance.new("Frame")
+ContentHolder.Size = UDim2.new(1, 0, 1, -44)
+ContentHolder.Position = UDim2.new(0, 0, 0, 44)
+ContentHolder.BackgroundTransparency = 1
+ContentHolder.Parent = Main
+
+MinBtn.MouseButton1Click:Connect(function()
+	minimized = not minimized
+	ContentHolder.Visible = not minimized
+	Main.Size = minimized and UDim2.new(0, 620, 0, 44) or UDim2.new(0, 620, 0, 380)
+end)
+
+-- Kéo thả menu
+do
+	local dragging, dragInput, dragStart, startPos
+	TopBar.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = true
+			dragStart = input.Position
+			startPos = Main.Position
+			input.Changed:Connect(function()
+				if input.UserInputState == Enum.UserInputState.End then
+					dragging = false
+				end
+			end)
+		end
+	end)
+	TopBar.InputChanged:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+			dragInput = input
+		end
+	end)
+	UserInputService.InputChanged:Connect(function(input)
+		if input == dragInput and dragging then
+			local delta = input.Position - dragStart
+			Main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+		end
+	end)
+end
+
+-- Sidebar
+local Sidebar = Instance.new("Frame")
+Sidebar.Size = UDim2.new(0, 175, 1, 0)
+Sidebar.BackgroundColor3 = Theme.Sidebar
+Sidebar.BorderSizePixel = 0
+Sidebar.Parent = ContentHolder
+
+local ProfileBox = Instance.new("Frame")
+ProfileBox.Size = UDim2.new(1, -16, 0, 52)
+ProfileBox.Position = UDim2.new(0, 8, 0, 8)
+ProfileBox.BackgroundColor3 = Theme.Card
+ProfileBox.Parent = Sidebar
+Instance.new("UICorner", ProfileBox).CornerRadius = UDim.new(0, 8)
+
+local Avatar = Instance.new("ImageLabel")
+Avatar.Size = UDim2.new(0, 36, 0, 36)
+Avatar.Position = UDim2.new(0, 8, 0.5, -18)
+Avatar.BackgroundColor3 = Theme.AccentDark
+Avatar.Image = Players:GetUserThumbnailAsync(player.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
+Avatar.Parent = ProfileBox
+Instance.new("UICorner", Avatar).CornerRadius = UDim.new(1, 0)
+
+local PlayerName = Instance.new("TextLabel")
+PlayerName.Size = UDim2.new(1, -54, 1, 0)
+PlayerName.Position = UDim2.new(0, 50, 0, 0)
+PlayerName.BackgroundTransparency = 1
+PlayerName.Text = player.DisplayName
+PlayerName.TextColor3 = Theme.Text
+PlayerName.Font = Enum.Font.GothamBold
+PlayerName.TextSize = 13
+PlayerName.TextXAlignment = Enum.TextXAlignment.Left
+PlayerName.TextTruncate = Enum.TextTruncate.AtEnd
+PlayerName.Parent = ProfileBox
+
+local TabList = Instance.new("ScrollingFrame")
+TabList.Size = UDim2.new(1, -12, 1, -72)
+TabList.Position = UDim2.new(0, 6, 0, 66)
+TabList.BackgroundTransparency = 1
+TabList.ScrollBarThickness = 3
+TabList.ScrollBarImageColor3 = Theme.Accent
+TabList.Parent = Sidebar
+
+local tabLayout = Instance.new("UIListLayout")
+tabLayout.Padding = UDim.new(0, 4)
+tabLayout.Parent = TabList
+
+-- Pages
+local PageArea = Instance.new("Frame")
+PageArea.Size = UDim2.new(1, -185, 1, -12)
+PageArea.Position = UDim2.new(0, 180, 0, 6)
+PageArea.BackgroundTransparency = 1
+PageArea.Parent = ContentHolder
+
+local tabs = {
+	"Trang Chủ",
+	"Chính",
+	"Cày Stack",
+	"Raid/Trái",
+	"Dungeon",
+	"Cá",
+	"Sự Kiện Biển",
+	"Các Đảo",
+}
+
+local pages = {}
+local tabButtons = {}
+
+local function selectTab(name)
+	for tabName, page in pairs(pages) do
+		page.Visible = (tabName == name)
+	end
+	for tabName, btn in pairs(tabButtons) do
+		local active = (tabName == name)
+		btn.BackgroundColor3 = active and Theme.AccentDark or Color3.fromRGB(0, 0, 0)
+		btn.BackgroundTransparency = active and 0.15 or 1
+		btn.TextColor3 = active and Theme.Text or Theme.SubText
+	end
+end
+
+for _, tabName in ipairs(tabs) do
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(1, -4, 0, 34)
+	btn.BackgroundTransparency = 1
+	btn.Text = "  " .. tabName
+	btn.TextColor3 = Theme.SubText
+	btn.Font = Enum.Font.GothamSemibold
+	btn.TextSize = 13
+	btn.TextXAlignment = Enum.TextXAlignment.Left
+	btn.Parent = TabList
+	Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 7)
+	tabButtons[tabName] = btn
+
+	local page = Instance.new("ScrollingFrame")
+	page.Size = UDim2.new(1, 0, 1, 0)
+	page.BackgroundTransparency = 1
+	page.ScrollBarThickness = 4
+	page.ScrollBarImageColor3 = Theme.Accent
+	page.Visible = false
+	page.Parent = PageArea
+
+	local layout = Instance.new("UIListLayout")
+	layout.Padding = UDim.new(0, 8)
+	layout.Parent = page
+
+	local header = Instance.new("TextLabel")
+	header.Size = UDim2.new(1, -8, 0, 32)
+	header.BackgroundTransparency = 1
+	header.Text = tabName
+	header.TextColor3 = Theme.Text
+	header.Font = Enum.Font.GothamBold
+	header.TextSize = 20
+	header.TextXAlignment = Enum.TextXAlignment.Left
+	header.Parent = page
+
+	pages[tabName] = page
+
+	btn.MouseButton1Click:Connect(function()
+		selectTab(tabName)
+	end)
+end
+
+local function addSection(pageName, titleText)
+	local page = pages[pageName]
+	local lbl = Instance.new("TextLabel")
+	lbl.Size = UDim2.new(1, -8, 0, 22)
+	lbl.BackgroundTransparency = 1
+	lbl.Text = titleText
+	lbl.TextColor3 = Theme.Accent
+	lbl.Font = Enum.Font.GothamBold
+	lbl.TextSize = 13
+	lbl.TextXAlignment = Enum.TextXAlignment.Left
+	lbl.Parent = page
+end
+
+local function addToggle(pageName, titleText, descText, callback)
+	local page = pages[pageName]
+	local card = Instance.new("Frame")
+	card.Size = UDim2.new(1, -8, 0, 56)
+	card.BackgroundColor3 = Theme.Card
+	card.Parent = page
+	Instance.new("UICorner", card).CornerRadius = UDim.new(0, 8)
+
+	local tLabel = Instance.new("TextLabel")
+	tLabel.Size = UDim2.new(1, -90, 0, 22)
+	tLabel.Position = UDim2.new(0, 14, 0, 8)
+	tLabel.BackgroundTransparency = 1
+	tLabel.Text = titleText
+	tLabel.TextColor3 = Theme.Text
+	tLabel.Font = Enum.Font.GothamBold
+	tLabel.TextSize = 13
+	tLabel.TextXAlignment = Enum.TextXAlignment.Left
+	tLabel.Parent = card
+
+	local dLabel = Instance.new("TextLabel")
+	dLabel.Size = UDim2.new(1, -90, 0, 18)
+	dLabel.Position = UDim2.new(0, 14, 0, 30)
+	dLabel.BackgroundTransparency = 1
+	dLabel.Text = descText
+	dLabel.TextColor3 = Theme.SubText
+	dLabel.Font = Enum.Font.Gotham
+	dLabel.TextSize = 11
+	dLabel.TextXAlignment = Enum.TextXAlignment.Left
+	dLabel.Parent = card
+
+	local pill = Instance.new("TextButton")
+	pill.Size = UDim2.new(0, 48, 0, 26)
+	pill.Position = UDim2.new(1, -62, 0.5, -13)
+	pill.BackgroundColor3 = Theme.ToggleOff
+	pill.Text = ""
+	pill.Parent = card
+	Instance.new("UICorner", pill).CornerRadius = UDim.new(1, 0)
+
+	local knob = Instance.new("Frame")
+	knob.Size = UDim2.new(0, 20, 0, 20)
+	knob.Position = UDim2.new(0, 3, 0.5, -10)
+	knob.BackgroundColor3 = Theme.Text
+	knob.Parent = pill
+	Instance.new("UICorner", knob).CornerRadius = UDim.new(1, 0)
+
+	local state = false
+	pill.MouseButton1Click:Connect(function()
+		state = not state
+		TweenService:Create(pill, TweenInfo.new(0.15), {
+			BackgroundColor3 = state and Theme.ToggleOn or Theme.ToggleOff
+		}):Play()
+		TweenService:Create(knob, TweenInfo.new(0.15), {
+			Position = state and UDim2.new(1, -23, 0.5, -10) or UDim2.new(0, 3, 0.5, -10)
+		}):Play()
+		if callback then
+			task.spawn(callback, state)
+		end
+	end)
+end
+
+-- Nội dung tab Chính (giống ảnh)
+addToggle("Chính", "Bắt Đầu Cày", "Bắt đầu cày", function(v) print("Bắt Đầu Cày:", v) end)
+addToggle("Chính", "Nhận Nhiệm Vụ", "Nhận nhiệm vụ khi đang cày", function(v) print("Nhận Nhiệm Vụ:", v) end)
+addToggle("Chính", "Bỏ Qua Boss Katakuri/Tyrant", "Chỉ cày quái", function(v) print("Bỏ Qua Boss:", v) end)
+
+addSection("Chính", "Factory & Raid Pirate")
+addToggle("Chính", "Tự Động Factory", "Giết Core (Sea 2)", function(v) print("Tự Động Factory:", v) end)
+addToggle("Chính", "Tự Động Raid Pirate", "Bảo vệ lâu đài (Sea 3)", function(v) print("Tự Động Raid Pirate:", v) end)
+
+selectTab("Chính")
